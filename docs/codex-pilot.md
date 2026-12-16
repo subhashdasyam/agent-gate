@@ -20,7 +20,7 @@ Use Linux, an isolated checkout, a separate runtime, the pinned parser and MCP d
 |---|---|
 | Linux guard, context, approval-reuse, and plugin unit suites | 122 passed. These include runtime directory and environment changes, one-time grants, and timed scope changes. |
 | Static policy suite and signature corpus | Core suite passed with the standard HOME; 318/318 expected corpus decisions matched. Clean review counts were 0/87 in normal and 2/87 in strict. Fixtures were classified, not executed. These are not real-session interruption rates. |
-| Native Codex process in the Dot cloud executor | Both 0.172.0-alpha.2 and 0.162.1 failed before session start because the sandbox rejected the app-server socket directory permissions. No approval case ran. Do not treat this as an Agent Gate failure or a native pass. The separate hosted-runner workflow is the next check. |
+| Native Codex process in the Dot cloud executor | Both 0.172.0-alpha.2 and 0.162.1 failed before session start because the sandbox rejected the app-server socket directory permissions. No approval case ran. Do not treat this as an Agent Gate failure or a native pass. The separate hosted-runner workflow passed form transport and readiness checks, then stopped the first guarded Code Mode case because it could not establish an authenticated guard receipt. No end-to-end approval pass is claimed. See [pilot run](https://github.com/subhashdasyam/agent-gate/actions/runs/49789100267). |
 
 ## Small team trial, only after the scripted Codex run passes
 
