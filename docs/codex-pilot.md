@@ -14,7 +14,7 @@ Optional Laya advice can ask for more review; it cannot lower a policy decision 
 
 ## Reproduce the automated baseline
 
-Use Linux, an isolated checkout, a separate runtime, the pinned parser and MCP dependencies, and Codex CLI 0.162.1. The **Codex approval pilot** workflow runs only scripted form and Code Mode cases with a loopback mock model. These cases use disposable profiles, keep the sandbox enabled, and only write inert markers in test directories. They do not require real model credentials or demonstrate human consent. Do not add the historical attack/control matrix to this workflow.
+Use Linux, an isolated checkout, a separate runtime, the pinned parser and MCP dependencies, and the Codex CLI version pinned in the workflow. The initial baseline used 0.162.1; a follow-up probes 0.178.0, whose upstream tests cover the nested command rewrite. The **Codex approval pilot** workflow runs only scripted form and Code Mode cases with a loopback mock model. These cases use disposable profiles, keep the sandbox enabled, and only write inert markers in test directories. They do not require real model credentials or demonstrate human consent. Do not add the historical attack/control matrix to this workflow.
 
 | Evidence | Observed 2026-12-16 on source `4c9a56a` |
 |---|---|

@@ -31,7 +31,7 @@ jobs:
           node-version: '22'
       - name: Install isolated runtimes
         run: |
-          npm install --prefix "$RUNNER_TEMP/agent-gate-pilot-cli" --no-audit --no-fund @openai/codex@0.162.1
+          npm install --prefix "$RUNNER_TEMP/agent-gate-pilot-cli" --no-audit --no-fund @openai/codex@0.178.0
           echo "$RUNNER_TEMP/agent-gate-pilot-cli/node_modules/.bin" >> "$GITHUB_PATH"
           export GATE_RUNTIME_DIR="$RUNNER_TEMP/agent-gate-pilot-runtime"
           echo "GATE_RUNTIME_DIR=$GATE_RUNTIME_DIR" >> "$GITHUB_ENV"
