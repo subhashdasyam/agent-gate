@@ -3,6 +3,12 @@
 Test results describe particular inputs and environments.
 They do not prove that every dangerous action will get review.
 
+## Updating a detection rule
+
+Keep rules versioned in Git. In the same pull request as a detection change, add a static regression showing the intended decision and a benign counterpart that must still pass through at its intended severity. Use only synthetic inputs. Never run a corpus sample as a command.
+
+The **Core policy and signature corpus** CI check runs on every pull request and push, separately from the portable guard matrix. It runs `test_gate.py` and `probe_corpus.py` with the pinned parser on Linux. The corpus fails on a missed expected decision and reports clean-command review rates separately; that rate is not a hard threshold for the entire corpus. Neither job publishes or updates rules.
+
 ### Scoped approval reuse: 2026-10-16, version 0.2.5
 
 The guard, context, scoped-review, and plugin suites passed 118 tests on Linux with the pinned dependencies.
