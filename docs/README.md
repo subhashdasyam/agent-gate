@@ -94,3 +94,5 @@ The prose uses Simplified Technical English rules.
 The structural checker does not establish official ASD-STE100 certification.
 
 [Return to the project overview](../README.md)
+
+[Codex approval pilot and client coverage](codex-pilot.md)

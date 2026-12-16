@@ -125,6 +125,30 @@ def probe(python, reply, cli=False, plugin=False, flow=False, code_mode=False,
                 config.write('\n[[hooks.PreToolUse]]\nmatcher = "Bash"\n'
                     '[[hooks.PreToolUse.hooks]]\ntype = "command"\n'
                     f'command = {json.dumps(python + " " + str(recorder))}\n')
+        if code_mode:
+            # Shape and marker counts only. Never print the receipt or a command.
+            post_recorder = home / "capture-post.py"
+            post_path = home / "captured-post.jsonl"
+            post_recorder.write_text(
+                'import json,re,sys\np=json.load(sys.stdin)\nr=p.get("tool_response")\n'
+                'def strings(v):\n'
+                ' if isinstance(v,str): yield v\n'
+                ' elif isinstance(v,dict):\n'
+                '  for value in v.values(): yield from strings(value)\n'
+                ' elif isinstance(v,list):\n'
+                '  for value in v: yield from strings(value)\n'
+                't="\\n".join(strings(r))\n'
+                'd={"response_type":type(r).__name__,"response_keys":sorted(r) if isinstance(r,dict) else [],'
+                '"receipt_prefixes":t.count("AGENT_GATE_RECEIPT:"),'
+                '"receipt_shapes":len(re.findall(r"AGENT_GATE_RECEIPT:[A-Za-z0-9_=\\-]+:[a-f0-9]{64}",t)),'
+                '"permission_denied":"Permission denied" in t,"missing_file":"No such file" in t,'
+                '"python_open_error":"open file" in t,"guard_refused":"execution guard refused" in t}\n'
+                f'with open({str(post_path)!r},"a") as f: f.write(json.dumps(d)+"\\n")\n',
+                encoding="utf-8")
+            with (home / "config.toml").open("a") as config:
+                config.write('\n[[hooks.PostToolUse]]\nmatcher = "Bash"\n'
+                            '[[hooks.PostToolUse.hooks]]\ntype = "command"\n'
+                            f'command = {json.dumps(python + " " + str(post_recorder))}\n')
         env["RUST_LOG"] = "codex_hooks=debug,codex_core::hooks=debug,codex_rmcp_client=info"
         if plugin:
             subprocess.run(["codex", "plugin", "marketplace", "add", str(HERE.parent)],
@@ -181,7 +205,7 @@ def probe(python, reply, cli=False, plugin=False, flow=False, code_mode=False,
                 hooks = receive(lambda m: m.get("id") == 5)
                 assert "result" in hooks, hooks
                 rows = hooks["result"]["data"][0]["hooks"]
-                assert len(rows) == (4 if code_mode else 3), hooks
+                assert len(rows) == (5 if code_mode else 3), hooks
                 # Scripted trust affects only this disposable test profile, never the real user's hooks.
                 send({"id": 6, "method": "config/batchWrite", "params": {
                     "edits": [{"keyPath": "hooks.state", "mergeStrategy": "upsert",
@@ -257,7 +281,10 @@ def probe(python, reply, cli=False, plugin=False, flow=False, code_mode=False,
                 assert len(captured) == 6 and captured[0]["tool_input"]["command"] == "pwd", captured
                 assert all(row["tool_name"] == "Bash" and row["tool_use_id"].startswith("exec-")
                            and set(row["tool_input"]) == {"command"} for row in captured), captured
-                assert str(target) in outputs and "--disable code_mode" not in outputs, outputs
+                assert str(target) in outputs and "--disable code_mode" not in outputs, (
+                    "Routine guarded command did not finish.",
+                    "PostToolUse diagnostics:", post_path.read_text() if post_path.is_file() else "not captured",
+                    "Receipt collection failed:", "missing or ambiguous guard receipt" in outputs)
                 approved = (final_reply.get("content") or {}).get("decision") in (
                     "Approve", "Approve once", "Allow same action for 15 minutes")
                 assert (target / "guard-proof").exists() == approved
