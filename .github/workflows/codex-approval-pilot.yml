@@ -1,0 +1,41 @@
+name: Codex approval pilot
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/codex-approval-pilot.yml'
+      - 'e2e/check_elicitation.py'
+      - 'e2e/mock.py'
+      - 'e2e/mock_catalog.json'
+      - 'e2e/elicitation_fixture.py'
+      - '.codex-plugin/**'
+      - 'hooks/codex.json'
+      - 'adapters/**'
+permissions:
+  contents: read
+jobs:
+  sandboxed-codex:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    env:
+      GATE_RUNTIME_DIR: ${{ runner.temp }}/agent-gate-pilot-runtime
+      NO_PROXY: 127.0.0.1,localhost
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install isolated runtimes
+        run: |
+          npm install --prefix "$RUNNER_TEMP/agent-gate-pilot-cli" --no-audit --no-fund @openai/codex@0.162.1
+          echo "$RUNNER_TEMP/agent-gate-pilot-cli/node_modules/.bin" >> "$GITHUB_PATH"
+          python adapters/bootstrap.py --setup --mcp
+      - name: Check bundled forms and sandboxed Code Mode
+        run: |
+          runtime_python="$(python -c 'from adapters.bootstrap import check_runtime; print(check_runtime())')"
+          "$runtime_python" e2e/check_elicitation.py --mcp-python "$runtime_python" --plugin --code-mode
